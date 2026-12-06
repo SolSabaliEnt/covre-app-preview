@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Workforce taxonomy contract tests
+        run: npm run test:taxonomy
+
       - name: Typecheck
         shell: bash
         run: |

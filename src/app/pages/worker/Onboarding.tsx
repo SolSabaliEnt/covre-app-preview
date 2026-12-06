@@ -1,3 +1,4 @@
+import { WORKER_ONBOARDING_ROLES } from '../../data/workforceTaxonomy';
 import { Link, useNavigate } from 'react-router';
 import { Check, Circle, MapPin, UserRound } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -10,17 +11,7 @@ import {
 } from '../../services';
 import type { WorkerProfileDraft } from '../../services/types';
 
-const roles = [
-  'Caregiver',
-  'DSP',
-  'CNA',
-  'Medication Aide',
-  'LPN',
-  'RN',
-  'Behavioral Health Tech',
-  'Home Health Aide',
-  'Personal Care Aide',
-];
+const roles = WORKER_ONBOARDING_ROLES;
 
 const experienceLevels = ['New to care', '1–2 years', '3–5 years', '5+ years'];
 

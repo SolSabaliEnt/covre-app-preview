@@ -1,3 +1,4 @@
+import { PROVIDER_SHIFT_ROLES, isExistingShiftRole } from '../../data/workforceTaxonomy';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
@@ -13,7 +14,7 @@ import { toast } from 'sonner';
 import { createProviderShift, listProviderSites } from '../../services';
 import { useAsyncResource } from '../../hooks/useAsyncResource';
 
-const ROLES = ['CNA', 'DSP', 'LPN', 'RN', 'Medication Aide', 'Behavioral Health Tech'] as const;
+const ROLES = PROVIDER_SHIFT_ROLES;
 
 /** Maps PostShift labels to seeded `credentials` ids (see supabase/seed.sql). */
 const CREDENTIAL_OPTIONS = [
@@ -73,7 +74,7 @@ export default function PostShift() {
       toast.error('Add a care site before posting a shift.');
       return;
     }
-    if (!role.trim()) {
+    if (!isExistingShiftRole(role)) {
       toast.error('Select a role for this shift.');
       return;
     }
