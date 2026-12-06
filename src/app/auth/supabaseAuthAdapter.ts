@@ -37,12 +37,12 @@ export async function resolveSupabaseAppRole(
 
   const candidates = [
     profile?.primary_role,
-    user.user_metadata?.primary_role,
-    user.user_metadata?.role,
-    user.user_metadata?.active_role,
-    user.user_metadata?.account_type,
     user.app_metadata?.primary_role,
     user.app_metadata?.role,
+    // Self-declared metadata is only an onboarding/workspace hint, never an admin grant.
+    ...[user.user_metadata?.primary_role, user.user_metadata?.role,
+      user.user_metadata?.active_role, user.user_metadata?.account_type]
+      .filter(value => value === "worker" || value === "provider"),
   ]
 
   const role = candidates.find(isAppRole)
