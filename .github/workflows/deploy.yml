@@ -34,7 +34,13 @@ jobs:
         run: npm ci
 
       - name: Build
-        run: npm run build
+        env:
+          VITE_BACKEND_MODE: supabase
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          node -e 'const e=process.env; if (!e.VITE_SUPABASE_URL || !e.VITE_SUPABASE_ANON_KEY || e.VITE_SUPABASE_ANON_KEY === "replace_with_supabase_anon_key" || e.VITE_SUPABASE_ANON_KEY.startsWith("sb_secret_")) { console.error("Missing or invalid public Supabase configuration; refusing to deploy a demo build."); process.exit(1); } const u=new URL(e.VITE_SUPABASE_URL); if (u.origin !== "https://ultpotqndjlhqpffndlm.supabase.co") { console.error("Unexpected Covre Supabase project."); process.exit(1); } if (!e.VITE_SUPABASE_ANON_KEY.startsWith("sb_publishable_")) { const payload=JSON.parse(Buffer.from(e.VITE_SUPABASE_ANON_KEY.split(".")[1] || "", "base64url").toString()); if (payload.role !== "anon" || payload.ref !== "ultpotqndjlhqpffndlm") { console.error("Expected a Covre public anon key."); process.exit(1); } }'
+          npm run build
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
