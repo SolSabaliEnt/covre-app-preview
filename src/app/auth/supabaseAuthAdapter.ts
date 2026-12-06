@@ -1,6 +1,7 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js"
 import { getSupabaseClient } from "../lib/supabaseClient"
 import { authDebug } from "./authDebug"
+import { ADMIN_CONSOLE_ROLE_VALUES } from "./supabaseAdminAuth"
 import type { AuthAdapter, AuthRole, AuthSession } from "./types"
 
 type AppRole = AuthRole
@@ -15,13 +16,28 @@ const emptySession: AuthSession = {
   isLoading: false,
 }
 
-const isAppRole = (value: unknown): value is AppRole =>
-  value === "worker" || value === "provider" || value === "admin"
+const isStandardWorkspaceRole = (value: unknown): value is "worker" | "provider" =>
+  value === "worker" || value === "provider"
 
 export async function resolveSupabaseAppRole(
   supabase: SupabaseClient,
   user: User,
 ): Promise<ResolvedSupabaseRole> {
+  // Privileged roles must come from the server-controlled role table, not profile or signup metadata.
+  const { data: grants, error: grantError } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+
+  if (grantError) {
+    authDebug("[auth] role grant lookup failed", { code: grantError.code })
+    return { ok: false, reason: "lookup_error", message: "We couldn't verify your workspace role. Please try again." }
+  }
+  if ((grants ?? []).some(grant =>
+    (ADMIN_CONSOLE_ROLE_VALUES as readonly string[]).includes(grant.role))) {
+    return { ok: true, role: "admin" }
+  }
+
   const { data: profile, error } = await supabase
     .from("user_profiles")
     .select("primary_role")
@@ -45,7 +61,8 @@ export async function resolveSupabaseAppRole(
       .filter(value => value === "worker" || value === "provider"),
   ]
 
-  const role = candidates.find(isAppRole)
+  // Standard workspace hints are not authorization; database RLS and RPCs remain authoritative.
+  const role = candidates.find(isStandardWorkspaceRole)
   if (role) {
     return { ok: true, role }
   }
