@@ -48,7 +48,7 @@ export function mergeSupabaseAuthSession(prev: AuthSession, next: AuthSession): 
     return { ...next, isLoading: false, authError: undefined }
   }
 
-  if (prev.isAuthenticated && prev.role && prev.userId && prev.userId === next.userId) {
+  if (prev.isAuthenticated && prev.role && prev.role !== "admin" && prev.userId && prev.userId === next.userId) {
     return {
       isAuthenticated: true,
       role: prev.role,
